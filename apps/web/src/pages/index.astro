@@ -1,0 +1,91 @@
+---
+import Base from "@/layouts/Base.astro";
+import type { Gig, Release } from "@rattihy/types";
+
+// Placeholder content. Will come from the API (apps/api) later.
+const gigs: Gig[] = [
+  { id: 1, date: "2027-01-29", venue: "Venue TBA", city: "Nairobi", country: "Kenya" },
+  { id: 2, date: "2027-03-14", venue: "Venue TBA", city: "Mombasa", country: "Kenya" },
+];
+
+const releases: Release[] = [
+  { id: 1, kind: "mix", title: "Latest Mix", listenUrl: "#" },
+  { id: 2, kind: "song", title: "Latest Single", listenUrl: "#" },
+  { id: 3, kind: "podcast", title: "Live Set", listenUrl: "#" },
+];
+
+const nav = ["Music", "Tour", "About", "Book"];
+const fmt = (iso: string) =>
+  new Date(iso).toLocaleDateString("en-GB", { day: "2-digit", month: "short" });
+---
+
+<Base>
+  <header class="flex items-center justify-between px-6 py-5 md:px-12">
+    <a href="/" class="font-display text-2xl tracking-wide">RATTIHY</a>
+    <nav class="hidden gap-8 text-xs uppercase tracking-label md:flex">
+      {nav.map((n) => <a href={`#${n.toLowerCase()}`} class="hover:text-brand-gold">{n}</a>)}
+    </nav>
+    <a
+      href="#book"
+      class="border border-brand-gold px-4 py-2 text-xs uppercase tracking-label text-brand-gold hover:bg-brand-gold hover:text-brand-ink"
+      >Book Rattihy</a
+    >
+  </header>
+
+  <section class="flex min-h-[80vh] items-end px-6 pb-16 md:px-12">
+    <h1 class="font-display text-[22vw] leading-[0.8] md:text-[14rem]">
+      DJ<br />RATTIHY
+    </h1>
+  </section>
+
+  <section id="tour" class="px-6 py-24 md:px-12">
+    <h2 class="font-display text-6xl">Catch Rattihy</h2>
+    <ul class="mt-10 divide-y divide-white/10 border-y border-white/10">
+      {
+        gigs.map((g) => (
+          <li class="flex flex-wrap items-center gap-6 py-5">
+            <span class="w-20 font-display text-2xl text-brand-electric">{fmt(g.date)}</span>
+            <span class="flex-1">
+              {g.venue} <span class="text-white/50">/ {g.city}, {g.country}</span>
+            </span>
+            <a href={g.ticketUrl ?? "#"} class="border border-brand-gold px-4 py-2 text-xs uppercase tracking-label text-brand-gold">
+              Tickets
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section id="music" class="px-6 py-24 md:px-12">
+    <h2 class="font-display text-6xl">The Sound</h2>
+    <p class="mt-2 text-xs uppercase tracking-label">
+      No genre. Just <span class="text-brand-gold">good</span> music.
+    </p>
+    <div class="mt-10 grid gap-8 md:grid-cols-3">
+      {
+        releases.map((r) => (
+          <a href={r.listenUrl} class="group block">
+            <p class="text-xs uppercase tracking-label">
+              <span class="text-brand-electric">Featured</span>{" "}
+              <span class="text-brand-gold">{r.kind}</span>
+            </p>
+            <div class="mt-3 aspect-square bg-brand-night transition group-hover:outline group-hover:outline-brand-gold" />
+            <h3 class="mt-4 font-display text-3xl">{r.title}</h3>
+          </a>
+        ))
+      }
+    </div>
+  </section>
+
+  <section id="book" class="px-6 py-32 text-center md:px-12">
+    <p class="text-xs uppercase tracking-label text-white/60">Ready to bring this energy to your crowd?</p>
+    <a href="mailto:bookings@example.com" class="mt-6 inline-block font-display text-7xl hover:text-brand-gold">
+      Global Booking
+    </a>
+  </section>
+
+  <footer class="px-6 py-10 text-xs text-white/40 md:px-12">
+    © {new Date().getFullYear()} Rattihy
+  </footer>
+</Base>

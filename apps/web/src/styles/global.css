@@ -1,0 +1,8 @@
+@import "tailwindcss";
+@import "@rattihy/ui/theme.css";
+
+@layer base {
+  html {
+    @apply bg-brand-ink text-brand-paper font-body antialiased;
+  }
+}
