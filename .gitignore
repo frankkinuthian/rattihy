@@ -28,3 +28,8 @@ _.ntvs_
 _.njsproj
 _.sln
 \*.sw?
+
+# Wrangler / Turbo
+.wrangler
+.turbo
+.astro

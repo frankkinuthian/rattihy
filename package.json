@@ -88,7 +88,8 @@
     "dev": "refine dev",
     "build": "tsc && refine build",
     "start": "refine start",
-    "refine": "refine"
+    "refine": "refine",
+    "deploy": "pnpm run build && set -a && . ./.env && set +a && npx wrangler pages deploy dist --project-name rattihy --branch main"
   },
   "browserslist": {
     "production": [
