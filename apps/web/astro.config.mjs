@@ -6,7 +6,7 @@ import tailwindcss from "@tailwindcss/vite";
 
 // Static output for Cloudflare Pages. Add @astrojs/cloudflare when SSR is needed.
 export default defineConfig({
-  site: "https://rattihy.pages.dev",
+  site: "https://rattihy-the-dj.com",
   integrations: [react()],
   vite: {
     plugins: [tailwindcss()],
