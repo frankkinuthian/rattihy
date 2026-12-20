@@ -272,6 +272,12 @@ importers:
       '@radix-ui/react-tooltip':
         specifier: ^1.2.4
         version: 1.5.1(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.1.0(react@19.1.0))(react@19.1.0)
+      '@rattihy/types':
+        specifier: workspace:*
+        version: link:../../packages/types
+      '@rattihy/ui':
+        specifier: workspace:*
+        version: link:../../packages/ui
       '@refinedev/cli':
         specifier: ^2.16.48
         version: 2.16.52(@types/node@20.19.43)(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.1.0(react@19.1.0))(react@19.1.0)(supports-color@7.2.0)
@@ -378,6 +384,9 @@ importers:
       '@eslint/js':
         specifier: ^9.25.0
         version: 9.39.5
+      '@rattihy/tsconfig':
+        specifier: workspace:*
+        version: link:../../packages/tsconfig
       '@tailwindcss/postcss':
         specifier: ^4.1.4
         version: 4.3.5
@@ -426,6 +435,16 @@ importers:
       wrangler:
         specifier: ^4.176.0
         version: 4.176.0(@types/node@20.19.43)
+
+  packages/tsconfig: {}
+
+  packages/types:
+    devDependencies:
+      '@rattihy/tsconfig':
+        specifier: workspace:*
+        version: link:../tsconfig
+
+  packages/ui: {}
 
 packages:
 

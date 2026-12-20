@@ -1,0 +1,8 @@
+{
+  "name": "@rattihy/types",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": { ".": "./src/index.ts" },
+  "devDependencies": { "@rattihy/tsconfig": "workspace:*" }
+}
