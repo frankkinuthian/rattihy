@@ -1,0 +1,29 @@
+import { Inngest } from "inngest";
+import { serve } from "inngest/cloudflare";
+
+export interface WorkflowEnv {
+  INNGEST_EVENT_KEY?: string;
+  INNGEST_SIGNING_KEY?: string;
+  PAGES_DEPLOY_HOOK_URL?: string;
+}
+
+export function inngestHandler(env: WorkflowEnv) {
+  const client = new Inngest({
+    id: "rattihy",
+    eventKey: env.INNGEST_EVENT_KEY,
+    signingKey: env.INNGEST_SIGNING_KEY,
+  });
+  const onGigPublished = client.createFunction(
+    { id: "gig-published-rebuild-web", triggers: [{ event: "gig/published" }] },
+    async ({ step }) => {
+      if (!env.PAGES_DEPLOY_HOOK_URL) return { skipped: "no deploy hook set" };
+      await step.run("rebuild-web", async () => {
+        const r = await fetch(env.PAGES_DEPLOY_HOOK_URL!, { method: "POST" });
+        if (!r.ok) throw new Error(`deploy hook failed: ${r.status}`);
+        return { status: r.status };
+      });
+      return { rebuilt: true };
+    },
+  );
+  return serve({ client, functions: [onGigPublished] });
+}

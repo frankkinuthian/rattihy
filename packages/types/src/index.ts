@@ -1,36 +1,88 @@
-// Shared domain types used by the admin (apps/app) and public site (apps/web).
-// Placeholder shapes: refine these once the API/data model is decided.
+// Shared domain schemas used by the admin (apps/app), public site (apps/web),
+// and API (apps/api). Effect Schema is the single source of truth.
+import { Schema } from "effect";
 
-export type ID = string | number;
+export const GigStatus = Schema.Literals(["draft", "published", "done", "cancelled"]);
+export type GigStatus = typeof GigStatus.Type;
 
-export interface Gig {
-  id: ID;
-  date: string; // ISO 8601
-  venue: string;
-  city: string;
-  country: string;
-  ticketUrl?: string;
-  rsvpUrl?: string;
-}
+export const Gig = Schema.Struct({
+  id: Schema.String,
+  date: Schema.NonEmptyString,
+  venue: Schema.NonEmptyString,
+  city: Schema.NonEmptyString,
+  country: Schema.NonEmptyString,
+  ticketUrl: Schema.optional(Schema.String),
+  rsvpUrl: Schema.optional(Schema.String),
+  status: GigStatus,
+});
+export type Gig = typeof Gig.Type;
+
+export const GigInput = Schema.Struct({
+  date: Schema.NonEmptyString,
+  venue: Schema.NonEmptyString,
+  city: Schema.NonEmptyString,
+  country: Schema.NonEmptyString,
+  ticketUrl: Schema.optional(Schema.String),
+  rsvpUrl: Schema.optional(Schema.String),
+  status: Schema.optional(GigStatus),
+});
+export type GigInput = typeof GigInput.Type;
+
+export const decodeGig = Schema.decodeUnknownSync(Gig);
+export const decodeGigInput = Schema.decodeUnknownSync(GigInput);
+
+export const MediaFileKind = Schema.Literals(["photo", "clip"]);
+export type MediaFileKind = typeof MediaFileKind.Type;
+
+export const Media = Schema.Struct({
+  id: Schema.String,
+  gigId: Schema.optional(Schema.String),
+  kind: MediaFileKind,
+  key: Schema.NonEmptyString, // R2 object key
+  caption: Schema.optional(Schema.String),
+  status: GigStatus,
+});
+export type Media = typeof Media.Type;
+
+export const MediaInput = Schema.Struct({
+  gigId: Schema.optional(Schema.String),
+  kind: MediaFileKind,
+  key: Schema.NonEmptyString,
+  caption: Schema.optional(Schema.String),
+  status: Schema.optional(GigStatus),
+});
+export type MediaInput = typeof MediaInput.Type;
+export const decodeMedia = Schema.decodeUnknownSync(Media);
+export const decodeMediaInput = Schema.decodeUnknownSync(MediaInput);
+
+export const MediaPatch = Schema.Struct({
+  gigId: Schema.optional(Schema.String),
+  kind: Schema.optional(MediaFileKind),
+  key: Schema.optional(Schema.NonEmptyString),
+  caption: Schema.optional(Schema.String),
+  status: Schema.optional(GigStatus),
+});
+export type MediaPatch = typeof MediaPatch.Type;
+export const decodeMediaPatch = Schema.decodeUnknownSync(MediaPatch);
 
 export type MediaKind = "mix" | "song" | "podcast";
 
 export interface Release {
-  id: ID;
+  id: string;
   kind: MediaKind;
   title: string;
-  subtitle?: string; // e.g. "feat. X" or "Live set"
+  subtitle?: string;
   durationSeconds?: number;
   coverUrl?: string;
   listenUrl: string;
   featured?: boolean;
-  releasedAt?: string; // ISO 8601
+  releasedAt?: string;
 }
 
 export interface Venture {
-  id: ID;
+  id: string;
   name: string;
-  role: string; // e.g. "Founder", "Investor"
+  role: string;
   logoUrl?: string;
   url?: string;
 }

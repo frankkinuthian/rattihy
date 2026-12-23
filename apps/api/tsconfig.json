@@ -1,0 +1,9 @@
+{
+  "extends": "@rattihy/tsconfig/base.json",
+  "compilerOptions": {
+    "types": ["@cloudflare/workers-types"],
+    "lib": ["ESNext"],
+    "noEmit": true
+  },
+  "include": ["src", "migrations"]
+}

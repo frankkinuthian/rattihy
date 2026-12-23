@@ -2,16 +2,21 @@
 import Base from "@/layouts/Base.astro";
 import type { Gig, Release } from "@rattihy/types";
 
-// Placeholder content. Will come from the API (apps/api) later.
-const gigs: Gig[] = [
-  { id: 1, date: "2027-01-29", venue: "Venue TBA", city: "Nairobi", country: "Kenya" },
-  { id: 2, date: "2027-03-14", venue: "Venue TBA", city: "Mombasa", country: "Kenya" },
-];
+// Published gigs come from the API (apps/api) at build time.
+// Draft seed gigs stay in the admin until real dates are published.
+const apiUrl = import.meta.env.PUBLIC_API_URL ?? "https://api.rattihy-the-dj.com";
+let gigs: Gig[] = [];
+try {
+  const res = await fetch(`${apiUrl}/gigs`);
+  if (res.ok) gigs = (await res.json()) as Gig[];
+} catch {
+  gigs = [];
+}
 
 const releases: Release[] = [
-  { id: 1, kind: "mix", title: "Latest Mix", listenUrl: "#" },
-  { id: 2, kind: "song", title: "Latest Single", listenUrl: "#" },
-  { id: 3, kind: "podcast", title: "Live Set", listenUrl: "#" },
+  { id: "1", kind: "mix", title: "Latest Mix", listenUrl: "#" },
+  { id: "2", kind: "song", title: "Latest Single", listenUrl: "#" },
+  { id: "3", kind: "podcast", title: "Live Set", listenUrl: "#" },
 ];
 
 const nav = ["Music", "Tour", "About", "Book"];
@@ -40,6 +45,11 @@ const fmt = (iso: string) =>
 
   <section id="tour" class="px-6 py-24 md:px-12">
     <h2 class="font-display text-6xl">Catch Rattihy</h2>
+    {gigs.length === 0 ? (
+      <p class="mt-10 border-y border-white/10 py-8 text-white/60">
+        New dates are on the way. <a href="#book" class="text-brand-gold">Now booking</a> — bring Rattihy to your city.
+      </p>
+    ) : (
     <ul class="mt-10 divide-y divide-white/10 border-y border-white/10">
       {
         gigs.map((g) => (
@@ -55,6 +65,7 @@ const fmt = (iso: string) =>
         ))
       }
     </ul>
+    )}
   </section>
 
   <section id="music" class="px-6 py-24 md:px-12">
@@ -76,6 +87,44 @@ const fmt = (iso: string) =>
         ))
       }
     </div>
+  </section>
+
+  <section id="backstage" class="px-6 py-24 md:px-12">
+    <h2 class="font-display text-6xl">You Had To Be There</h2>
+    <p class="mt-2 text-xs uppercase tracking-label text-white/60">But if you weren't, here's what you missed.</p>
+    <p id="backstage-empty" class="mt-10 border-y border-white/10 py-8 text-white/60">Gig photos and clips are coming soon.</p>
+    <div id="backstage-grid" class="mt-10 hidden gap-6 sm:grid-cols-2 lg:grid-cols-3"></div>
+    <script is:inline>
+      // Loaded in the browser so publishing media needs no site rebuild.
+      fetch("https://api.rattihy-the-dj.com/media")
+        .then((r) => (r.ok ? r.json() : []))
+        .then((items) => {
+          if (!Array.isArray(items) || items.length === 0) return;
+          const grid = document.getElementById("backstage-grid");
+          const empty = document.getElementById("backstage-empty");
+          if (!grid || !empty) return;
+          empty.classList.add("hidden");
+          grid.classList.remove("hidden");
+          grid.classList.add("grid");
+          for (const m of items) {
+            const fig = document.createElement("figure");
+            const el = document.createElement(m.kind === "clip" ? "video" : "img");
+            el.src = m.url;
+            el.className = "aspect-[4/5] w-full object-cover";
+            if (m.kind === "clip") { el.muted = true; el.loop = true; el.playsInline = true; el.preload = "metadata"; }
+            else { el.alt = m.caption || "Rattihy live"; el.loading = "lazy"; }
+            fig.appendChild(el);
+            if (m.caption) {
+              const cap = document.createElement("figcaption");
+              cap.className = "mt-3 text-xs uppercase tracking-label text-white/60";
+              cap.textContent = m.caption;
+              fig.appendChild(cap);
+            }
+            grid.appendChild(fig);
+          }
+        })
+        .catch(() => undefined);
+    </script>
   </section>
 
   <section id="book" class="px-6 py-32 text-center md:px-12">

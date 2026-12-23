@@ -6,3 +6,6 @@ allowBuilds:
   esbuild: true
   msw: true
   workerd: true
+
+minimumReleaseAgeExclude:
+  - wrangler@4.177.0

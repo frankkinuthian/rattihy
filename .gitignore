@@ -33,3 +33,8 @@ _.sln
 .wrangler
 .turbo
 .astro
+
+# Local media masters (live in R2 later)
+media-originals/
+
+.dev.vars

@@ -1,0 +1,23 @@
+name = "rattihy-api"
+main = "src/index.ts"
+compatibility_date = "2025-12-01"
+
+routes = [
+  { pattern = "api.rattihy-the-dj.com", custom_domain = true },
+  { pattern = "admin.rattihy-the-dj.com/api/*", zone_name = "rattihy-the-dj.com" },
+  { pattern = "media.rattihy-the-dj.com", custom_domain = true },
+]
+
+[vars]
+ACCESS_TEAM_DOMAIN = "rattihy.cloudflareaccess.com"
+ACCESS_AUD = "4f9f4f211b3a48718c08c565ae4b6fc5c024c2ae04af846be7f6cd9d5b5245cd"
+
+[[r2_buckets]]
+binding = "MEDIA"
+bucket_name = "rattihy-media"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "rattihy"
+database_id = "63ca84c9-208e-491e-91f7-2769e0d33034"
+migrations_dir = "migrations"

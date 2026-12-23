@@ -14,18 +14,8 @@ import routerProvider, {
   UnsavedChangesNotifier,
   DocumentTitleHandler,
 } from "@refinedev/react-router";
-import {
-  BlogPostList,
-  BlogPostCreate,
-  BlogPostEdit,
-  BlogPostShow,
-} from "./pages/blog-posts";
-import {
-  CategoryList,
-  CategoryCreate,
-  CategoryEdit,
-  CategoryShow,
-} from "./pages/categories";
+import { GigList, GigCreate, GigEdit, GigShow } from "./pages/gigs";
+import { MediaList, MediaCreate, MediaEdit, MediaShow } from "./pages/media";
 import { dataProvider } from "./providers/data";
 import { Login } from "./pages/login";
 import { Register } from "./pages/register";
@@ -53,24 +43,20 @@ function App() {
               authProvider={authProvider}
               resources={[
                 {
-                  name: "blog_posts",
-                  list: "/blog-posts",
-                  create: "/blog-posts/create",
-                  edit: "/blog-posts/edit/:id",
-                  show: "/blog-posts/show/:id",
-                  meta: {
-                    canDelete: true,
-                  },
+                  name: "gigs",
+                  list: "/gigs",
+                  create: "/gigs/create",
+                  edit: "/gigs/edit/:id",
+                  show: "/gigs/show/:id",
+                  meta: { canDelete: true, label: "Gigs" },
                 },
                 {
-                  name: "categories",
-                  list: "/categories",
-                  create: "/categories/create",
-                  edit: "/categories/edit/:id",
-                  show: "/categories/show/:id",
-                  meta: {
-                    canDelete: true,
-                  },
+                  name: "media",
+                  list: "/media",
+                  create: "/media/create",
+                  edit: "/media/edit/:id",
+                  show: "/media/show/:id",
+                  meta: { canDelete: true, label: "Media" },
                 },
               ]}
               options={{
@@ -94,19 +80,19 @@ function App() {
                 >
                   <Route
                     index
-                    element={<NavigateToResource resource="blog_posts" />}
+                    element={<NavigateToResource resource="gigs" />}
                   />
-                  <Route path="/blog-posts">
-                    <Route index element={<BlogPostList />} />
-                    <Route path="create" element={<BlogPostCreate />} />
-                    <Route path="edit/:id" element={<BlogPostEdit />} />
-                    <Route path="show/:id" element={<BlogPostShow />} />
+                  <Route path="/media">
+                    <Route index element={<MediaList />} />
+                    <Route path="create" element={<MediaCreate />} />
+                    <Route path="edit/:id" element={<MediaEdit />} />
+                    <Route path="show/:id" element={<MediaShow />} />
                   </Route>
-                  <Route path="/categories">
-                    <Route index element={<CategoryList />} />
-                    <Route path="create" element={<CategoryCreate />} />
-                    <Route path="edit/:id" element={<CategoryEdit />} />
-                    <Route path="show/:id" element={<CategoryShow />} />
+                  <Route path="/gigs">
+                    <Route index element={<GigList />} />
+                    <Route path="create" element={<GigCreate />} />
+                    <Route path="edit/:id" element={<GigEdit />} />
+                    <Route path="show/:id" element={<GigShow />} />
                   </Route>
                   <Route path="*" element={<ErrorComponent />} />
                 </Route>

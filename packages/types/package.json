@@ -4,5 +4,6 @@
   "private": true,
   "type": "module",
   "exports": { ".": "./src/index.ts" },
+  "dependencies": { "effect": "^4.2.1" },
   "devDependencies": { "@rattihy/tsconfig": "workspace:*" }
 }

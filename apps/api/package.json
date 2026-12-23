@@ -1,0 +1,24 @@
+{
+  "name": "@rattihy/api",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "build": "tsc --noEmit",
+    "deploy": "set -a && . ../../.env && set +a && wrangler deploy",
+    "db:local": "wrangler d1 migrations apply rattihy --local",
+    "db:remote": "set -a && . ../../.env && set +a && wrangler d1 migrations apply rattihy --remote"
+  },
+  "dependencies": {
+    "@rattihy/types": "workspace:*",
+    "effect": "^4.2.1",
+    "inngest": "^4.28.1"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.20251201.0",
+    "@rattihy/tsconfig": "workspace:*",
+    "typescript": "^5.8.3",
+    "wrangler": "^4.177.0"
+  }
+}
