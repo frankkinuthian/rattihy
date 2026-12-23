@@ -47,19 +47,19 @@ const fmt = (iso: string) =>
 
   <section class="flex min-h-[80vh] items-end px-6 pb-16 md:px-12">
     <div>
-      <p class="text-xs uppercase tracking-label text-brand-gold">
+      <p class="hero-in text-xs uppercase tracking-label text-brand-gold">
         Nairobi ——— Worldwide · DJ & Producer
       </p>
-      <h1 class="mt-4 font-display text-[22vw] leading-[0.8] md:text-[14rem]">
+      <h1 class="hero-in mt-4 font-display text-[22vw] leading-[0.8] md:text-[14rem]">
         RATTIHY
         <br />
         THE DJ
       </h1>
-      <p class="mt-6 max-w-md text-white/70">
+      <p class="hero-in mt-6 max-w-md text-white/70">
         No genre. Just <em class="font-serif">good</em> music — club sets,
         festivals, and nights people talk about on the way home.
       </p>
-      <div class="mt-8 flex flex-wrap gap-4">
+      <div class="hero-in mt-8 flex flex-wrap gap-4">
         <a
           href="#book"
           class="bg-brand-gold px-6 py-3 text-xs uppercase tracking-label text-brand-ink"
@@ -103,34 +103,6 @@ const fmt = (iso: string) =>
         </p>
       </div>
     </div>
-    <script is:inline>
-      // Stats come from live site data only — no invented numbers.
-      Promise.all([
-        fetch("https://api.rattihy-the-dj.com/gigs").then((r) =>
-          r.ok ? r.json() : [],
-        ),
-        fetch("https://api.rattihy-the-dj.com/media").then((r) =>
-          r.ok ? r.json() : [],
-        ),
-      ])
-        .then(([gigs, media]) => {
-          if (!Array.isArray(gigs) || !Array.isArray(media)) return;
-          if (gigs.length === 0 && media.length === 0) return;
-          document.getElementById("stat-gigs").textContent = gigs.length;
-          document.getElementById("stat-cities").textContent = new Set(
-            gigs.map((g) => g.city),
-          ).size;
-          document.getElementById("stat-media").textContent = media.length;
-          if (gigs.length === 0) {
-            document.getElementById("stat-gigs").parentElement.style.display =
-              "none";
-            document.getElementById("stat-cities").parentElement.style.display =
-              "none";
-          }
-          document.getElementById("stats").classList.remove("hidden");
-        })
-        .catch(() => undefined);
-    </script>
   </section>
 
   <section id="tour" class="px-6 py-24 md:px-12">
@@ -239,6 +211,16 @@ const fmt = (iso: string) =>
       class="mt-10 hidden gap-6 sm:grid-cols-2 lg:grid-cols-3"
     ></div>
     <script is:inline>
+      // Clips play only while on screen, and pause when they leave it.
+      const clipObserver = new IntersectionObserver(
+        (entries) => {
+          for (const e of entries) {
+            if (e.isIntersecting) e.target.play().catch(() => undefined);
+            else e.target.pause();
+          }
+        },
+        { threshold: 0.35 },
+      );
       // Loaded in the browser so publishing media needs no site rebuild.
       Promise.all([
         fetch("https://api.rattihy-the-dj.com/media").then((r) =>
@@ -275,6 +257,7 @@ const fmt = (iso: string) =>
               el.loading = "lazy";
             }
             fig.appendChild(el);
+            if (m.kind === "clip") clipObserver.observe(el);
             const tag = document.createElement("p");
             tag.className = "mt-4 text-xs uppercase tracking-label";
             const kind = document.createElement("span");
@@ -526,4 +509,53 @@ const fmt = (iso: string) =>
       © {new Date().getFullYear()} Rattihy the DJ
     </p>
   </footer>
+
+  <script>
+    import { animate, inView, stagger } from "motion";
+
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    // Hero: one quiet settle on load. Skipped for reduced-motion users.
+    if (!reduced) {
+      animate(
+        ".hero-in",
+        { opacity: [0, 1], transform: ["translateY(14px)", "translateY(0px)"] },
+        { duration: 0.7, delay: stagger(0.09), ease: "easeOut" },
+      );
+      // Section titles rise once when they enter view, never again.
+      const titles = document.querySelectorAll("section h2");
+      titles.forEach((t) => { (t as HTMLElement).style.opacity = "0"; });
+      inView("section h2", (el) => {
+        animate(el, { opacity: [0, 1], transform: ["translateY(16px)", "translateY(0px)"] }, { duration: 0.6, ease: "easeOut" });
+      }, { amount: 0.4 });
+    }
+
+    // Stats come from live site data only — no invented numbers.
+    Promise.all([
+      fetch("https://api.rattihy-the-dj.com/gigs").then((r) => (r.ok ? r.json() : [])),
+      fetch("https://api.rattihy-the-dj.com/media").then((r) => (r.ok ? r.json() : [])),
+    ])
+      .then(([gigs, media]) => {
+        if (!Array.isArray(gigs) || !Array.isArray(media)) return;
+        if (gigs.length === 0 && media.length === 0) return;
+        const setCount = (id: string, value: number) => {
+          const el = document.getElementById(id);
+          if (!el) return;
+          if (reduced) { el.textContent = String(value); return; }
+          animate(0, value, {
+            duration: 0.9, ease: "easeOut",
+            onUpdate: (v) => { el.textContent = String(Math.round(v)); },
+          });
+        };
+        setCount("stat-gigs", gigs.length);
+        setCount("stat-cities", new Set(gigs.map((g) => g.city)).size);
+        setCount("stat-media", media.length);
+        if (gigs.length === 0) {
+          document.getElementById("stat-gigs")?.parentElement?.style.setProperty("display", "none");
+          document.getElementById("stat-cities")?.parentElement?.style.setProperty("display", "none");
+        }
+        document.getElementById("stats")?.classList.remove("hidden");
+      })
+      .catch(() => undefined);
+  </script>
 </Base>
