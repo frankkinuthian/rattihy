@@ -16,6 +16,7 @@ import routerProvider, {
 } from "@refinedev/react-router";
 import { GigList, GigCreate, GigEdit, GigShow } from "./pages/gigs";
 import { MediaList, MediaCreate, MediaEdit, MediaShow } from "./pages/media";
+import { BookingList, BookingEdit, BookingShow } from "./pages/bookings";
 import { dataProvider } from "./providers/data";
 import { Login } from "./pages/login";
 import { Register } from "./pages/register";
@@ -58,6 +59,13 @@ function App() {
                   show: "/media/show/:id",
                   meta: { canDelete: true, label: "Media" },
                 },
+                {
+                  name: "bookings",
+                  list: "/bookings",
+                  edit: "/bookings/edit/:id",
+                  show: "/bookings/show/:id",
+                  meta: { canDelete: true, label: "Bookings" },
+                },
               ]}
               options={{
                 syncWithLocation: true,
@@ -82,6 +90,11 @@ function App() {
                     index
                     element={<NavigateToResource resource="gigs" />}
                   />
+                  <Route path="/bookings">
+                    <Route index element={<BookingList />} />
+                    <Route path="edit/:id" element={<BookingEdit />} />
+                    <Route path="show/:id" element={<BookingShow />} />
+                  </Route>
                   <Route path="/media">
                     <Route index element={<MediaList />} />
                     <Route path="create" element={<MediaCreate />} />

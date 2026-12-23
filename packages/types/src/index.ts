@@ -65,6 +65,61 @@ export const MediaPatch = Schema.Struct({
 export type MediaPatch = typeof MediaPatch.Type;
 export const decodeMediaPatch = Schema.decodeUnknownSync(MediaPatch);
 
+export const BookingStatus = Schema.Literals(["new", "quoted", "deposit-paid", "confirmed", "done", "cancelled"]);
+export type BookingStatus = typeof BookingStatus.Type;
+
+export const Booking = Schema.Struct({
+  id: Schema.String,
+  contactName: Schema.NonEmptyString,
+  email: Schema.NonEmptyString,
+  phone: Schema.optional(Schema.String),
+  eventDate: Schema.NonEmptyString,
+  city: Schema.NonEmptyString,
+  venue: Schema.optional(Schema.String),
+  crowdSize: Schema.optional(Schema.Number),
+  setLengthMinutes: Schema.optional(Schema.Number),
+  budgetKes: Schema.optional(Schema.Number),
+  notes: Schema.optional(Schema.String),
+  status: BookingStatus,
+  feeKes: Schema.optional(Schema.Number),
+  depositKes: Schema.optional(Schema.Number),
+});
+export type Booking = typeof Booking.Type;
+
+export const BookingInput = Schema.Struct({
+  contactName: Schema.NonEmptyString,
+  email: Schema.NonEmptyString,
+  phone: Schema.optional(Schema.String),
+  eventDate: Schema.NonEmptyString,
+  city: Schema.NonEmptyString,
+  venue: Schema.optional(Schema.String),
+  crowdSize: Schema.optional(Schema.Number),
+  setLengthMinutes: Schema.optional(Schema.Number),
+  budgetKes: Schema.optional(Schema.Number),
+  notes: Schema.optional(Schema.String),
+});
+export type BookingInput = typeof BookingInput.Type;
+export const decodeBooking = Schema.decodeUnknownSync(Booking);
+export const decodeBookingInput = Schema.decodeUnknownSync(BookingInput);
+
+export const BookingPatch = Schema.Struct({
+  contactName: Schema.optional(Schema.NonEmptyString),
+  email: Schema.optional(Schema.NonEmptyString),
+  phone: Schema.optional(Schema.String),
+  eventDate: Schema.optional(Schema.NonEmptyString),
+  city: Schema.optional(Schema.NonEmptyString),
+  venue: Schema.optional(Schema.String),
+  crowdSize: Schema.optional(Schema.Number),
+  setLengthMinutes: Schema.optional(Schema.Number),
+  budgetKes: Schema.optional(Schema.Number),
+  notes: Schema.optional(Schema.String),
+  status: Schema.optional(BookingStatus),
+  feeKes: Schema.optional(Schema.Number),
+  depositKes: Schema.optional(Schema.Number),
+});
+export type BookingPatch = typeof BookingPatch.Type;
+export const decodeBookingPatch = Schema.decodeUnknownSync(BookingPatch);
+
 export type MediaKind = "mix" | "song" | "podcast";
 
 export interface Release {

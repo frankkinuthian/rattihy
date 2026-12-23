@@ -1,5 +1,5 @@
 import { Effect } from "effect";
-import { decodeGig, decodeGigInput, decodeMedia, decodeMediaInput, decodeMediaPatch, type Gig, type Media } from "@rattihy/types";
+import { decodeGig, decodeGigInput, decodeMedia, decodeMediaInput, decodeMediaPatch, decodeBooking, decodeBookingInput, decodeBookingPatch, type Gig, type Media, type Booking } from "@rattihy/types";
 import { inngestHandler, type WorkflowEnv } from "./inngest";
 
 interface Env extends WorkflowEnv {
@@ -125,6 +125,72 @@ async function handleMedia(req: Request, env: Env, parts: string[]): Promise<Res
   return fail(405, "method not allowed");
 }
 
+const toBooking = (r: Row): Booking => decodeBooking({
+  id: r.id, contactName: r.contact_name, email: r.email,
+  ...(r.phone ? { phone: r.phone } : {}), eventDate: r.event_date, city: r.city,
+  ...(r.venue ? { venue: r.venue } : {}),
+  ...(r.crowd_size != null ? { crowdSize: r.crowd_size } : {}),
+  ...(r.set_length_minutes != null ? { setLengthMinutes: r.set_length_minutes } : {}),
+  ...(r.budget_kes != null ? { budgetKes: r.budget_kes } : {}),
+  ...(r.notes ? { notes: r.notes } : {}), status: r.status,
+  ...(r.fee_kes != null ? { feeKes: r.fee_kes } : {}),
+  ...(r.deposit_kes != null ? { depositKes: r.deposit_kes } : {}),
+});
+
+async function verifyTurnstile(env: Env, token: string | undefined, ip: string | null): Promise<boolean> {
+  if (env.ALLOW_UNAUTH_WRITES === "1") return true; // local dev only
+  if (!env.TURNSTILE_SECRET || !token) return false;
+  const body = new URLSearchParams({ secret: env.TURNSTILE_SECRET, response: token, ...(ip ? { remoteip: ip } : {}) });
+  const r = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", { method: "POST", body });
+  const d = (await r.json()) as { success?: boolean };
+  return d.success === true;
+}
+
+async function handleBookings(req: Request, env: Env, parts: string[]): Promise<Response> {
+  const id = parts[1];
+  // Public create only, guarded by Turnstile + schema. Public can never read.
+  if (req.method === "POST" && !id) {
+    const payload = (await req.json()) as Record<string, unknown>;
+    const { turnstileToken, website, ...rest } = payload;
+    if (website) return json({ ok: true }); // honeypot: silently accept bots
+    if (!(await verifyTurnstile(env, turnstileToken as string | undefined, req.headers.get("CF-Connecting-IP"))))
+      return fail(403, "verification failed");
+    const input = decodeBookingInput(rest);
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(input.email)) return fail(400, "invalid email");
+    const booking: Booking = { ...input, id: crypto.randomUUID(), status: "new" };
+    await env.DB.prepare("INSERT INTO bookings (id,contact_name,email,phone,event_date,city,venue,crowd_size,set_length_minutes,budget_kes,notes,status) VALUES (?,?,?,?,?,?,?,?,?,?,?,'new')")
+      .bind(booking.id, booking.contactName, booking.email, booking.phone ?? null, booking.eventDate, booking.city,
+        booking.venue ?? null, booking.crowdSize ?? null, booking.setLengthMinutes ?? null, booking.budgetKes ?? null, booking.notes ?? null).run();
+    await emit(env, "booking/created", { id: booking.id });
+    return json({ id: booking.id, status: booking.status }, 201);
+  }
+  if (!(await requireAuth(req, env))) return fail(401, "unauthorized");
+  if (req.method === "GET" && !id) {
+    const { results } = await env.DB.prepare("SELECT * FROM bookings ORDER BY event_date ASC").all();
+    const bookings = (results as Row[]).map(toBooking);
+    return json(bookings, 200, { "x-total-count": String(bookings.length) });
+  }
+  if (req.method === "GET" && id) {
+    const row = await env.DB.prepare("SELECT * FROM bookings WHERE id=?").bind(id).first();
+    return row ? json(toBooking(row as Row)) : fail(404, "booking not found");
+  }
+  if ((req.method === "PUT" || req.method === "PATCH") && id) {
+    const existing = await env.DB.prepare("SELECT * FROM bookings WHERE id=?").bind(id).first();
+    if (!existing) return fail(404, "booking not found");
+    const booking: Booking = { ...toBooking(existing as Row), ...decodeBookingPatch(await req.json()), id };
+    await env.DB.prepare("UPDATE bookings SET contact_name=?,email=?,phone=?,event_date=?,city=?,venue=?,crowd_size=?,set_length_minutes=?,budget_kes=?,notes=?,status=?,fee_kes=?,deposit_kes=?,updated_at=datetime('now') WHERE id=?")
+      .bind(booking.contactName, booking.email, booking.phone ?? null, booking.eventDate, booking.city, booking.venue ?? null,
+        booking.crowdSize ?? null, booking.setLengthMinutes ?? null, booking.budgetKes ?? null, booking.notes ?? null,
+        booking.status, booking.feeKes ?? null, booking.depositKes ?? null, id).run();
+    return json(booking);
+  }
+  if (req.method === "DELETE" && id) {
+    await env.DB.prepare("DELETE FROM bookings WHERE id=?").bind(id).run();
+    return json({ id });
+  }
+  return fail(405, "method not allowed");
+}
+
 // --- Publish event -> Inngest (skipped until INNGEST_EVENT_KEY is set) ------
 async function emit(env: Env, name: string, data: Record<string, unknown>) {
   if (env.INNGEST_EVENT_KEY) {
@@ -158,6 +224,10 @@ export default {
       headers.set("Access-Control-Allow-Origin", "*");
       if (req.headers.get("range") && obj.range) headers.set("content-range", `bytes ${(obj.range as { offset: number }).offset}-${(obj.range as { offset: number }).offset + (obj.range as { length: number }).length - 1}/${obj.size}`);
       return new Response(obj.body, { headers });
+    }
+    if (parts[0] === "bookings") {
+      try { return await handleBookings(req, env, parts); }
+      catch (e) { return fail(400, e instanceof Error ? e.message.split("\n")[0] : "bad request"); }
     }
     if (parts[0] === "media") {
       try { return await handleMedia(req, env, parts); }

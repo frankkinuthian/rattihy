@@ -4,7 +4,8 @@ import type { Gig, Release } from "@rattihy/types";
 
 // Published gigs come from the API (apps/api) at build time.
 // Draft seed gigs stay in the admin until real dates are published.
-const apiUrl = import.meta.env.PUBLIC_API_URL ?? "https://api.rattihy-the-dj.com";
+const apiUrl =
+  import.meta.env.PUBLIC_API_URL ?? "https://api.rattihy-the-dj.com";
 let gigs: Gig[] = [];
 try {
   const res = await fetch(`${apiUrl}/gigs`);
@@ -26,20 +27,29 @@ const fmt = (iso: string) =>
 
 <Base>
   <header class="flex items-center justify-between px-6 py-5 md:px-12">
-    <a href="/" class="font-display text-2xl tracking-wide">RATTIHY</a>
+    <a href="/" class="font-display text-2xl tracking-wide">
+      RATTIHY
+    </a>
     <nav class="hidden gap-8 text-xs uppercase tracking-label md:flex">
-      {nav.map((n) => <a href={`#${n.toLowerCase()}`} class="hover:text-brand-gold">{n}</a>)}
+      {nav.map((n) => (
+        <a href={`#${n.toLowerCase()}`} class="hover:text-brand-gold">
+          {n}
+        </a>
+      ))}
     </nav>
     <a
       href="#book"
       class="border border-brand-gold px-4 py-2 text-xs uppercase tracking-label text-brand-gold hover:bg-brand-gold hover:text-brand-ink"
-      >Book Rattihy</a
     >
+      Book Rattihy
+    </a>
   </header>
 
   <section class="flex min-h-[80vh] items-end px-6 pb-16 md:px-12">
     <h1 class="font-display text-[22vw] leading-[0.8] md:text-[14rem]">
-      DJ<br />RATTIHY
+      RATTIHY
+      <br />
+      THE DJ
     </h1>
   </section>
 
@@ -47,24 +57,34 @@ const fmt = (iso: string) =>
     <h2 class="font-display text-6xl">Catch Rattihy</h2>
     {gigs.length === 0 ? (
       <p class="mt-10 border-y border-white/10 py-8 text-white/60">
-        New dates are on the way. <a href="#book" class="text-brand-gold">Now booking</a> — bring Rattihy to your city.
+        New dates are on the way.{" "}
+        <a href="#book" class="text-brand-gold">
+          Now booking
+        </a>{" "}
+        — bring Rattihy to your city.
       </p>
     ) : (
-    <ul class="mt-10 divide-y divide-white/10 border-y border-white/10">
-      {
-        gigs.map((g) => (
+      <ul class="mt-10 divide-y divide-white/10 border-y border-white/10">
+        {gigs.map((g) => (
           <li class="flex flex-wrap items-center gap-6 py-5">
-            <span class="w-20 font-display text-2xl text-brand-electric">{fmt(g.date)}</span>
-            <span class="flex-1">
-              {g.venue} <span class="text-white/50">/ {g.city}, {g.country}</span>
+            <span class="w-20 font-display text-2xl text-brand-electric">
+              {fmt(g.date)}
             </span>
-            <a href={g.ticketUrl ?? "#"} class="border border-brand-gold px-4 py-2 text-xs uppercase tracking-label text-brand-gold">
+            <span class="flex-1">
+              {g.venue}{" "}
+              <span class="text-white/50">
+                / {g.city}, {g.country}
+              </span>
+            </span>
+            <a
+              href={g.ticketUrl ?? "#"}
+              class="border border-brand-gold px-4 py-2 text-xs uppercase tracking-label text-brand-gold"
+            >
               Tickets
             </a>
           </li>
-        ))
-      }
-    </ul>
+        ))}
+      </ul>
     )}
   </section>
 
@@ -74,26 +94,31 @@ const fmt = (iso: string) =>
       No genre. Just <span class="text-brand-gold">good</span> music.
     </p>
     <div class="mt-10 grid gap-8 md:grid-cols-3">
-      {
-        releases.map((r) => (
-          <a href={r.listenUrl} class="group block">
-            <p class="text-xs uppercase tracking-label">
-              <span class="text-brand-electric">Featured</span>{" "}
-              <span class="text-brand-gold">{r.kind}</span>
-            </p>
-            <div class="mt-3 aspect-square bg-brand-night transition group-hover:outline group-hover:outline-brand-gold" />
-            <h3 class="mt-4 font-display text-3xl">{r.title}</h3>
-          </a>
-        ))
-      }
+      {releases.map((r) => (
+        <a href={r.listenUrl} class="group block">
+          <p class="text-xs uppercase tracking-label">
+            <span class="text-brand-electric">Featured</span>{" "}
+            <span class="text-brand-gold">{r.kind}</span>
+          </p>
+          <div class="mt-3 aspect-square bg-brand-night transition group-hover:outline group-hover:outline-brand-gold" />
+          <h3 class="mt-4 font-display text-3xl">{r.title}</h3>
+        </a>
+      ))}
     </div>
   </section>
 
   <section id="backstage" class="px-6 py-24 md:px-12">
-    <h2 class="font-display text-6xl">You Had To Be There</h2>
-    <p class="mt-2 text-xs uppercase tracking-label text-white/60">But if you weren't, here's what you missed.</p>
-    <p id="backstage-empty" class="mt-10 border-y border-white/10 py-8 text-white/60">Gig photos and clips are coming soon.</p>
-    <div id="backstage-grid" class="mt-10 hidden gap-6 sm:grid-cols-2 lg:grid-cols-3"></div>
+    <h2 class="font-display text-6xl">Gallery</h2>
+    <p
+      id="backstage-empty"
+      class="mt-10 border-y border-white/10 py-8 text-white/60"
+    >
+      Gig photos and clips are coming soon.
+    </p>
+    <div
+      id="backstage-grid"
+      class="mt-10 hidden gap-6 sm:grid-cols-2 lg:grid-cols-3"
+    ></div>
     <script is:inline>
       // Loaded in the browser so publishing media needs no site rebuild.
       fetch("https://api.rattihy-the-dj.com/media")
@@ -108,15 +133,25 @@ const fmt = (iso: string) =>
           grid.classList.add("grid");
           for (const m of items) {
             const fig = document.createElement("figure");
-            const el = document.createElement(m.kind === "clip" ? "video" : "img");
+            const el = document.createElement(
+              m.kind === "clip" ? "video" : "img",
+            );
             el.src = m.url;
             el.className = "aspect-[4/5] w-full object-cover";
-            if (m.kind === "clip") { el.muted = true; el.loop = true; el.playsInline = true; el.preload = "metadata"; }
-            else { el.alt = m.caption || "Rattihy live"; el.loading = "lazy"; }
+            if (m.kind === "clip") {
+              el.muted = true;
+              el.loop = true;
+              el.playsInline = true;
+              el.preload = "metadata";
+            } else {
+              el.alt = m.caption || "Rattihy live";
+              el.loading = "lazy";
+            }
             fig.appendChild(el);
             if (m.caption) {
               const cap = document.createElement("figcaption");
-              cap.className = "mt-3 text-xs uppercase tracking-label text-white/60";
+              cap.className =
+                "mt-3 text-xs uppercase tracking-label text-white/60";
               cap.textContent = m.caption;
               fig.appendChild(cap);
             }
@@ -127,11 +162,159 @@ const fmt = (iso: string) =>
     </script>
   </section>
 
-  <section id="book" class="px-6 py-32 text-center md:px-12">
-    <p class="text-xs uppercase tracking-label text-white/60">Ready to bring this energy to your crowd?</p>
-    <a href="mailto:bookings@example.com" class="mt-6 inline-block font-display text-7xl hover:text-brand-gold">
-      Global Booking
-    </a>
+  <section id="book" class="px-6 py-32 md:px-12">
+    <div class="text-center">
+      <p class="text-xs uppercase tracking-label text-white/60">
+        Ready to bring this energy to your crowd?
+      </p>
+      <h2 class="mt-6 font-display text-7xl">Global Booking</h2>
+    </div>
+    <form
+      id="booking-form"
+      class="mx-auto mt-12 grid max-w-3xl gap-5 text-left"
+    >
+      <div class="grid gap-5 sm:grid-cols-2">
+        <label class="grid gap-2 text-xs uppercase tracking-label">
+          Your name
+          <input
+            required
+            name="contactName"
+            class="border border-white/20 bg-transparent px-4 py-3 text-base normal-case tracking-normal"
+          />
+        </label>
+        <label class="grid gap-2 text-xs uppercase tracking-label">
+          Email
+          <input
+            required
+            type="email"
+            name="email"
+            class="border border-white/20 bg-transparent px-4 py-3 text-base normal-case tracking-normal"
+          />
+        </label>
+        <label class="grid gap-2 text-xs uppercase tracking-label">
+          Phone
+          <input
+            name="phone"
+            class="border border-white/20 bg-transparent px-4 py-3 text-base normal-case tracking-normal"
+          />
+        </label>
+        <label class="grid gap-2 text-xs uppercase tracking-label">
+          Event date
+          <input
+            required
+            type="date"
+            name="eventDate"
+            class="border border-white/20 bg-transparent px-4 py-3 text-base normal-case tracking-normal"
+          />
+        </label>
+        <label class="grid gap-2 text-xs uppercase tracking-label">
+          City
+          <input
+            required
+            name="city"
+            class="border border-white/20 bg-transparent px-4 py-3 text-base normal-case tracking-normal"
+          />
+        </label>
+        <label class="grid gap-2 text-xs uppercase tracking-label">
+          Venue
+          <input
+            name="venue"
+            class="border border-white/20 bg-transparent px-4 py-3 text-base normal-case tracking-normal"
+          />
+        </label>
+        <label class="grid gap-2 text-xs uppercase tracking-label">
+          Crowd size
+          <input
+            type="number"
+            min="1"
+            name="crowdSize"
+            class="border border-white/20 bg-transparent px-4 py-3 text-base normal-case tracking-normal"
+          />
+        </label>
+        <label class="grid gap-2 text-xs uppercase tracking-label">
+          Set length (minutes)
+          <input
+            type="number"
+            min="15"
+            step="15"
+            name="setLengthMinutes"
+            class="border border-white/20 bg-transparent px-4 py-3 text-base normal-case tracking-normal"
+          />
+        </label>
+        <label class="grid gap-2 text-xs uppercase tracking-label">
+          Budget (KES)
+          <input
+            type="number"
+            min="0"
+            step="1000"
+            name="budgetKes"
+            class="border border-white/20 bg-transparent px-4 py-3 text-base normal-case tracking-normal"
+          />
+        </label>
+      </div>
+      <label class="grid gap-2 text-xs uppercase tracking-label">
+        Notes
+        <textarea
+          name="notes"
+          rows="4"
+          class="border border-white/20 bg-transparent px-4 py-3 text-base normal-case tracking-normal"
+        ></textarea>
+      </label>
+      <input
+        name="website"
+        tabindex="-1"
+        autocomplete="off"
+        class="hidden"
+        aria-hidden="true"
+      />
+      <div
+        class="cf-turnstile"
+        data-sitekey={import.meta.env.PUBLIC_TURNSTILE_SITE_KEY}
+      ></div>
+      <button
+        type="submit"
+        class="border border-brand-gold px-6 py-3 text-xs uppercase tracking-label text-brand-gold hover:bg-brand-gold hover:text-brand-ink"
+      >
+        Send booking enquiry
+      </button>
+      <p id="booking-msg" class="text-sm text-white/70"></p>
+    </form>
+    <script
+      is:inline
+      src="https://challenges.cloudflare.com/turnstile/v0/api.js"
+      async
+      defer
+    ></script>
+    <script is:inline>
+      document
+        .getElementById("booking-form")
+        .addEventListener("submit", async (e) => {
+          e.preventDefault();
+          const msg = document.getElementById("booking-msg");
+          const data = Object.fromEntries(new FormData(e.target).entries());
+          for (const k of ["crowdSize", "setLengthMinutes", "budgetKes"]) {
+            if (data[k]) data[k] = Number(data[k]);
+            else delete data[k];
+          }
+          for (const k of Object.keys(data)) if (data[k] === "") delete data[k];
+          data.turnstileToken = data["cf-turnstile-response"];
+          delete data["cf-turnstile-response"];
+          msg.textContent = "Sending...";
+          try {
+            const r = await fetch("https://api.rattihy-the-dj.com/bookings", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(data),
+            });
+            if (!r.ok) throw new Error("failed");
+            msg.textContent =
+              "Asante! Your enquiry is in — we reply within 2 working days.";
+            e.target.reset();
+          } catch {
+            msg.textContent = "Something went wrong. Please try again.";
+          }
+        });
+    </script>
   </section>
 
   <footer class="px-6 py-10 text-xs text-white/40 md:px-12">

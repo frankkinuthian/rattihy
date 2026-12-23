@@ -5,6 +5,7 @@ export interface WorkflowEnv {
   INNGEST_EVENT_KEY?: string;
   INNGEST_SIGNING_KEY?: string;
   PAGES_DEPLOY_HOOK_URL?: string;
+  TURNSTILE_SECRET?: string;
 }
 
 export function inngestHandler(env: WorkflowEnv) {
