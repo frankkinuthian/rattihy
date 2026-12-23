@@ -79,34 +79,53 @@ const fmt = (iso: string) =>
   <section id="stats" class="hidden border-y border-white/10 px-6 md:px-12">
     <div class="grid grid-cols-3 divide-x divide-white/10">
       <div class="py-10 pr-6">
-        <p id="stat-gigs" class="font-display text-6xl text-brand-gold">–</p>
-        <p class="mt-1 text-xs uppercase tracking-label text-white/60">Shows on the road</p>
+        <p id="stat-gigs" class="font-display text-6xl text-brand-gold">
+          –
+        </p>
+        <p class="mt-1 text-xs uppercase tracking-label text-white/60">
+          Shows on the road
+        </p>
       </div>
       <div class="py-10 px-6">
-        <p id="stat-cities" class="font-display text-6xl text-brand-gold">–</p>
-        <p class="mt-1 text-xs uppercase tracking-label text-white/60">Cities</p>
+        <p id="stat-cities" class="font-display text-6xl text-brand-gold">
+          –
+        </p>
+        <p class="mt-1 text-xs uppercase tracking-label text-white/60">
+          Cities
+        </p>
       </div>
       <div class="py-10 pl-6">
-        <p id="stat-media" class="font-display text-6xl text-brand-gold">–</p>
-        <p class="mt-1 text-xs uppercase tracking-label text-white/60">Backstage moments</p>
+        <p id="stat-media" class="font-display text-6xl text-brand-gold">
+          –
+        </p>
+        <p class="mt-1 text-xs uppercase tracking-label text-white/60">
+          Backstage moments
+        </p>
       </div>
     </div>
     <script is:inline>
       // Stats come from live site data only — no invented numbers.
       Promise.all([
-        fetch("https://api.rattihy-the-dj.com/gigs").then((r) => (r.ok ? r.json() : [])),
-        fetch("https://api.rattihy-the-dj.com/media").then((r) => (r.ok ? r.json() : [])),
+        fetch("https://api.rattihy-the-dj.com/gigs").then((r) =>
+          r.ok ? r.json() : [],
+        ),
+        fetch("https://api.rattihy-the-dj.com/media").then((r) =>
+          r.ok ? r.json() : [],
+        ),
       ])
         .then(([gigs, media]) => {
           if (!Array.isArray(gigs) || !Array.isArray(media)) return;
           if (gigs.length === 0 && media.length === 0) return;
           document.getElementById("stat-gigs").textContent = gigs.length;
-          document.getElementById("stat-cities").textContent =
-            new Set(gigs.map((g) => g.city)).size;
+          document.getElementById("stat-cities").textContent = new Set(
+            gigs.map((g) => g.city),
+          ).size;
           document.getElementById("stat-media").textContent = media.length;
           if (gigs.length === 0) {
-            document.getElementById("stat-gigs").parentElement.style.display = "none";
-            document.getElementById("stat-cities").parentElement.style.display = "none";
+            document.getElementById("stat-gigs").parentElement.style.display =
+              "none";
+            document.getElementById("stat-cities").parentElement.style.display =
+              "none";
           }
           document.getElementById("stats").classList.remove("hidden");
         })
@@ -169,35 +188,46 @@ const fmt = (iso: string) =>
   </section>
 
   <section id="offers" class="px-6 py-24 md:px-12">
-    <p class="text-xs uppercase tracking-label text-brand-electric">What you can book</p>
+    <p class="text-xs uppercase tracking-label text-brand-electric">
+      What you can book
+    </p>
     <h2 class="mt-3 font-display text-6xl">The Offers</h2>
     <div class="mt-12 grid gap-px border border-white/10 bg-white/10 sm:grid-cols-2 lg:grid-cols-4">
       <div class="bg-brand-ink p-8">
         <p class="font-display text-5xl text-brand-gold">01</p>
         <h3 class="mt-6 font-display text-3xl">Club Sets</h3>
-        <p class="mt-3 text-sm text-white/60">Peak-time and open-to-close sets built for the room, not a playlist.</p>
+        <p class="mt-3 text-sm text-white/60">
+          Peak-time and open-to-close sets built for the room, not a playlist.
+        </p>
       </div>
       <div class="bg-brand-ink p-8">
         <p class="font-display text-5xl text-brand-gold">02</p>
         <h3 class="mt-6 font-display text-3xl">Festivals</h3>
-        <p class="mt-3 text-sm text-white/60">Big-stage energy for festivals and day parties, with a tight tech rider.</p>
+        <p class="mt-3 text-sm text-white/60">
+          Big-stage energy for festivals and day parties, with a tight tech
+          rider.
+        </p>
       </div>
       <div class="bg-brand-ink p-8">
         <p class="font-display text-5xl text-brand-gold">03</p>
         <h3 class="mt-6 font-display text-3xl">Brand Events</h3>
-        <p class="mt-3 text-sm text-white/60">Launches and brand nights where the music carries your name too.</p>
+        <p class="mt-3 text-sm text-white/60">
+          Launches and brand nights where the music carries your name too.
+        </p>
       </div>
       <div class="bg-brand-ink p-8">
         <p class="font-display text-5xl text-brand-gold">04</p>
         <h3 class="mt-6 font-display text-3xl">Private & Campus</h3>
-        <p class="mt-3 text-sm text-white/60">Private parties and campus shows, sized to your crowd and budget.</p>
+        <p class="mt-3 text-sm text-white/60">
+          Private parties and campus shows, sized to your crowd and budget.
+        </p>
       </div>
     </div>
   </section>
 
   <section id="backstage" class="px-6 py-24 md:px-12">
-    <p class="text-xs uppercase tracking-label text-brand-electric">Selected moments</p>
-    <h2 class="mt-3 font-display text-6xl">You Had To Be There</h2>
+    <p class="text-xs uppercase tracking-label text-brand-electric">Gallery</p>
+
     <p
       id="backstage-empty"
       class="mt-10 border-y border-white/10 py-8 text-white/60"
@@ -211,8 +241,12 @@ const fmt = (iso: string) =>
     <script is:inline>
       // Loaded in the browser so publishing media needs no site rebuild.
       Promise.all([
-        fetch("https://api.rattihy-the-dj.com/media").then((r) => (r.ok ? r.json() : [])),
-        fetch("https://api.rattihy-the-dj.com/gigs").then((r) => (r.ok ? r.json() : [])),
+        fetch("https://api.rattihy-the-dj.com/media").then((r) =>
+          r.ok ? r.json() : [],
+        ),
+        fetch("https://api.rattihy-the-dj.com/gigs").then((r) =>
+          r.ok ? r.json() : [],
+        ),
       ])
         .then(([items, gigs]) => {
           const gigById = {};
@@ -437,7 +471,8 @@ const fmt = (iso: string) =>
   <footer class="border-t border-white/10 px-6 pb-10 pt-20 md:px-12">
     <div class="flex flex-wrap items-end justify-between gap-8">
       <h2 class="max-w-xl font-display text-6xl leading-[0.9] md:text-7xl">
-        Let's bring this energy to your <span class="text-brand-gold">crowd</span>
+        Let's bring this energy to your{" "}
+        <span class="text-brand-gold">crowd</span>
       </h2>
       <a
         href="#book"
@@ -454,17 +489,36 @@ const fmt = (iso: string) =>
       <div>
         <p class="text-xs uppercase tracking-label text-white/40">Explore</p>
         <ul class="mt-3 space-y-2 text-white/70">
-          <li><a href="#tour" class="hover:text-brand-gold">Tour</a></li>
-          <li><a href="#backstage" class="hover:text-brand-gold">Backstage</a></li>
-          <li><a href="#offers" class="hover:text-brand-gold">Offers</a></li>
-          <li><a href="#book" class="hover:text-brand-gold">Book</a></li>
+          <li>
+            <a href="#tour" class="hover:text-brand-gold">
+              Tour
+            </a>
+          </li>
+          <li>
+            <a href="#backstage" class="hover:text-brand-gold">
+              Backstage
+            </a>
+          </li>
+          <li>
+            <a href="#offers" class="hover:text-brand-gold">
+              Offers
+            </a>
+          </li>
+          <li>
+            <a href="#book" class="hover:text-brand-gold">
+              Book
+            </a>
+          </li>
         </ul>
       </div>
       <div>
         <p class="text-xs uppercase tracking-label text-white/40">Booking</p>
         <p class="mt-3 text-white/70">
-          Use the <a href="#book" class="text-brand-gold">booking form</a> — we
-          reply within 2 working days.
+          Use the{" "}
+          <a href="#book" class="text-brand-gold">
+            booking form
+          </a>{" "}
+          — we reply within 2 working days.
         </p>
       </div>
     </div>
