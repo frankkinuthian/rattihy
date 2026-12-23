@@ -68,19 +68,38 @@ const toMedia = (r: Row): Media => decodeMedia({
   ...(r.caption ? { caption: r.caption } : {}), status: r.status,
 });
 const publicUrl = (m: Media) => `https://media.rattihy-the-dj.com/${m.key}`;
+// Admin (same-origin, Access-protected) previews any file, drafts included.
+const adminUrl = (m: Media) => `/api/files/${m.key}`;
+const withUrl = (m: Media, authed: boolean) => ({ ...m, url: authed ? adminUrl(m) : publicUrl(m) });
+
+function serveObject(req: Request, obj: R2ObjectBody, cacheControl: string): Response {
+  const headers = new Headers();
+  obj.writeHttpMetadata(headers);
+  headers.set("Cache-Control", cacheControl);
+  headers.set("Access-Control-Allow-Origin", "*");
+  headers.set("Accept-Ranges", "bytes");
+  let status = 200;
+  if (req.headers.get("range") && obj.range) {
+    const { offset, length } = obj.range as { offset: number; length: number };
+    headers.set("content-range", `bytes ${offset}-${offset + length - 1}/${obj.size}`);
+    status = 206;
+  }
+  return new Response(obj.body, { headers, status });
+}
 
 async function handleMedia(req: Request, env: Env, parts: string[]): Promise<Response> {
   const id = parts[1];
-  if (req.method === "GET" && !id) {
+  if (req.method === "GET") {
     const authed = await requireAuth(req, env);
-    const q = authed ? "SELECT * FROM media ORDER BY created_at DESC" : "SELECT * FROM media WHERE status='published' ORDER BY created_at DESC";
-    const { results } = await env.DB.prepare(q).all();
-    const media = (results as Row[]).map(toMedia).map((m) => ({ ...m, url: publicUrl(m) }));
-    return json(media, 200, { "x-total-count": String(media.length) });
-  }
-  if (req.method === "GET" && id) {
-    const row = await env.DB.prepare("SELECT * FROM media WHERE id=?").bind(id).first();
-    return row ? json({ ...toMedia(row as Row), url: publicUrl(toMedia(row as Row)) }) : fail(404, "media not found");
+    if (!id) {
+      const q = authed ? "SELECT * FROM media ORDER BY created_at DESC" : "SELECT * FROM media WHERE status='published' ORDER BY created_at DESC";
+      const { results } = await env.DB.prepare(q).all();
+      const media = (results as Row[]).map(toMedia).map((m) => withUrl(m, authed));
+      return json(media, 200, { "x-total-count": String(media.length) });
+    }
+    const q = authed ? "SELECT * FROM media WHERE id=?" : "SELECT * FROM media WHERE id=? AND status='published'";
+    const row = await env.DB.prepare(q).bind(id).first();
+    return row ? json(withUrl(toMedia(row as Row), authed)) : fail(404, "media not found");
   }
   if (!(await requireAuth(req, env))) return fail(401, "unauthorized");
   if (req.method === "POST" && parts[1] === "upload") {
@@ -98,28 +117,32 @@ async function handleMedia(req: Request, env: Env, parts: string[]): Promise<Res
       ...(form.get("caption") ? { caption: String(form.get("caption")) } : {}) };
     await env.DB.prepare("INSERT INTO media (id,gig_id,kind,r2_key,caption,status) VALUES (?,?,?,?,?,?)")
       .bind(media.id, media.gigId ?? null, media.kind, media.key, media.caption ?? null, media.status).run();
-    return json({ ...media, url: publicUrl(media) }, 201);
+    return json(withUrl(media, true), 201);
   }
   if (req.method === "POST" && !id) {
     const input = decodeMediaInput(await req.json());
     const media: Media = { ...input, id: crypto.randomUUID(), status: (input.status ?? "draft") as Media["status"] };
     await env.DB.prepare("INSERT INTO media (id,gig_id,kind,r2_key,caption,status) VALUES (?,?,?,?,?,?)")
       .bind(media.id, media.gigId ?? null, media.kind, media.key, media.caption ?? null, media.status).run();
-    return json({ ...media, url: publicUrl(media) }, 201);
+    await emitIfPublic(env, "media", media.id, undefined, media.status);
+    return json(withUrl(media, true), 201);
   }
   if ((req.method === "PUT" || req.method === "PATCH") && id) {
     const existing = await env.DB.prepare("SELECT * FROM media WHERE id=?").bind(id).first();
     if (!existing) return fail(404, "media not found");
     const patch = decodeMediaPatch(await req.json());
-    const media: Media = { ...toMedia(existing as Row), ...patch, id };
+    const before = toMedia(existing as Row);
+    const media: Media = { ...before, ...patch, id };
     await env.DB.prepare("UPDATE media SET gig_id=?,kind=?,r2_key=?,caption=?,status=?,updated_at=datetime('now') WHERE id=?")
       .bind(media.gigId ?? null, media.kind, media.key, media.caption ?? null, media.status, id).run();
-    return json({ ...media, url: publicUrl(media) });
+    await emitIfPublic(env, "media", id, before.status, media.status);
+    return json(withUrl(media, true));
   }
   if (req.method === "DELETE" && id) {
-    const row = await env.DB.prepare("SELECT r2_key FROM media WHERE id=?").bind(id).first();
+    const row = await env.DB.prepare("SELECT r2_key, status FROM media WHERE id=?").bind(id).first();
     if (row) await env.MEDIA.delete((row as Row).r2_key as string);
     await env.DB.prepare("DELETE FROM media WHERE id=?").bind(id).run();
+    if (row) await emitIfPublic(env, "media", id, (row as Row).status as string, undefined);
     return json({ id });
   }
   return fail(405, "method not allowed");
@@ -202,6 +225,11 @@ async function emit(env: Env, name: string, data: Record<string, unknown>) {
   // The Inngest function (src/inngest.ts) triggers the deploy hook.
 }
 
+// Rebuild the public site only when published content appears, changes, or disappears.
+async function emitIfPublic(env: Env, entity: "gig" | "media", id: string, before?: string, after?: string) {
+  if (before === "published" || after === "published") await emit(env, "site/changed", { entity, id });
+}
+
 export default {
   async fetch(req: Request, env: Env): Promise<Response> {
     if (req.method === "OPTIONS") return new Response(null, { headers: { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Methods": "GET,POST,PUT,PATCH,DELETE,OPTIONS", "Access-Control-Allow-Headers": "Content-Type, Cf-Access-Jwt-Assertion" } });
@@ -216,14 +244,20 @@ export default {
     const parts = url.pathname.split("/").filter(Boolean);
     if (parts[0] === "health") return json({ ok: true });
     if (url.hostname.startsWith("media.")) {
-      const obj = await env.MEDIA.get(decodeURIComponent(url.pathname.slice(1)));
+      // Public CDN: only files attached to a published media row.
+      const key = decodeURIComponent(url.pathname.slice(1));
+      const pub = await env.DB.prepare("SELECT 1 FROM media WHERE r2_key=? AND status='published'").bind(key).first();
+      if (!pub) return fail(404, "not found");
+      const obj = await env.MEDIA.get(key, { range: req.headers });
       if (!obj) return fail(404, "not found");
-      const headers = new Headers();
-      obj.writeHttpMetadata(headers);
-      headers.set("Cache-Control", "public, max-age=86400");
-      headers.set("Access-Control-Allow-Origin", "*");
-      if (req.headers.get("range") && obj.range) headers.set("content-range", `bytes ${(obj.range as { offset: number }).offset}-${(obj.range as { offset: number }).offset + (obj.range as { length: number }).length - 1}/${obj.size}`);
-      return new Response(obj.body, { headers });
+      return serveObject(req, obj, "public, max-age=86400");
+    }
+    if (parts[0] === "files") {
+      // Admin previews (drafts included); Access-protected via admin.*/api/files/*.
+      if (!(await requireAuth(req, env))) return fail(401, "unauthorized");
+      const obj = await env.MEDIA.get(decodeURIComponent(parts.slice(1).join("/")), { range: req.headers });
+      if (!obj) return fail(404, "not found");
+      return serveObject(req, obj, "private, max-age=300");
     }
     if (parts[0] === "bookings") {
       try { return await handleBookings(req, env, parts); }
@@ -243,7 +277,9 @@ export default {
         return json(gigs, 200, { "x-total-count": String(gigs.length) });
       }
       if (req.method === "GET" && id) {
-        const row = await env.DB.prepare("SELECT * FROM gigs WHERE id=?").bind(id).first();
+        const authed = await requireAuth(req, env);
+        const q = authed ? "SELECT * FROM gigs WHERE id=?" : "SELECT * FROM gigs WHERE id=? AND status='published'";
+        const row = await env.DB.prepare(q).bind(id).first();
         return row ? json(toGig(row as Row)) : fail(404, "gig not found");
       }
       // writes
@@ -253,19 +289,22 @@ export default {
         const gig: Gig = { ...input, id: crypto.randomUUID(), status: (input.status ?? "draft") as Gig["status"] };
         await env.DB.prepare("INSERT INTO gigs (id,date,venue,city,country,ticket_url,rsvp_url,status) VALUES (?,?,?,?,?,?,?,?)")
           .bind(gig.id, gig.date, gig.venue, gig.city, gig.country, gig.ticketUrl ?? null, gig.rsvpUrl ?? null, gig.status).run();
-        if (gig.status === "published") await emit(env, "gig/published", { id: gig.id });
+        await emitIfPublic(env, "gig", gig.id, undefined, gig.status);
         return json(gig, 201);
       }
       if ((req.method === "PUT" || req.method === "PATCH") && id) {
         const input = decodeGigInput(await req.json());
+        const before = await env.DB.prepare("SELECT status FROM gigs WHERE id=?").bind(id).first();
         const gig: Gig = { ...input, id, status: (input.status ?? "draft") as Gig["status"] };
         await env.DB.prepare("UPDATE gigs SET date=?,venue=?,city=?,country=?,ticket_url=?,rsvp_url=?,status=?,updated_at=datetime('now') WHERE id=?")
           .bind(gig.date, gig.venue, gig.city, gig.country, gig.ticketUrl ?? null, gig.rsvpUrl ?? null, gig.status, id).run();
-        if (gig.status === "published") await emit(env, "gig/published", { id });
+        await emitIfPublic(env, "gig", id, (before as Row | null)?.status as string | undefined, gig.status);
         return json(gig);
       }
       if (req.method === "DELETE" && id) {
+        const before = await env.DB.prepare("SELECT status FROM gigs WHERE id=?").bind(id).first();
         await env.DB.prepare("DELETE FROM gigs WHERE id=?").bind(id).run();
+        await emitIfPublic(env, "gig", id, (before as Row | null)?.status as string | undefined, undefined);
         return json({ id });
       }
       return fail(405, "method not allowed");

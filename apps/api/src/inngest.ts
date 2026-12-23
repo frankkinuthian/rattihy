@@ -14,8 +14,13 @@ export function inngestHandler(env: WorkflowEnv) {
     eventKey: env.INNGEST_EVENT_KEY,
     signingKey: env.INNGEST_SIGNING_KEY,
   });
-  const onGigPublished = client.createFunction(
-    { id: "gig-published-rebuild-web", triggers: [{ event: "gig/published" }] },
+  const rebuildWeb = client.createFunction(
+    {
+      id: "gig-published-rebuild-web",
+      triggers: [{ event: "site/changed" }, { event: "gig/published" }],
+      // Coalesce bursts of edits into one Pages rebuild.
+      debounce: { period: "60s" },
+    },
     async ({ step }) => {
       if (!env.PAGES_DEPLOY_HOOK_URL) return { skipped: "no deploy hook set" };
       await step.run("rebuild-web", async () => {
@@ -26,5 +31,5 @@ export function inngestHandler(env: WorkflowEnv) {
       return { rebuilt: true };
     },
   );
-  return serve({ client, functions: [onGigPublished] });
+  return serve({ client, functions: [rebuildWeb] });
 }
