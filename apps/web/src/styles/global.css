@@ -6,3 +6,23 @@
     @apply bg-brand-ink text-brand-paper font-body antialiased;
   }
 }
+
+/* Light theme: flip the brand surface/text tokens, then re-tint the
+   white-alpha utilities the pages use for muted text and hairlines. */
+html[data-theme="light"] {
+  --color-brand-ink: oklch(0.96 0.01 85);
+  --color-brand-night: oklch(0.92 0.01 85);
+  --color-brand-paper: oklch(0.18 0.02 265);
+}
+html[data-theme="light"] .text-white\/40 { color: rgb(22 22 30 / 0.45); }
+html[data-theme="light"] .text-white\/50 { color: rgb(22 22 30 / 0.55); }
+html[data-theme="light"] .text-white\/60 { color: rgb(22 22 30 / 0.65); }
+html[data-theme="light"] .text-white\/70 { color: rgb(22 22 30 / 0.75); }
+html[data-theme="light"] .border-white\/10 { border-color: rgb(22 22 30 / 0.12); }
+html[data-theme="light"] .border-white\/20 { border-color: rgb(22 22 30 / 0.22); }
+html[data-theme="light"] .border-white\/30 { border-color: rgb(22 22 30 / 0.3); }
+html[data-theme="light"] .border-white\/40 { border-color: rgb(22 22 30 / 0.4); }
+html[data-theme="light"] .bg-white\/10 { background-color: rgb(22 22 30 / 0.08); }
+html[data-theme="light"] .divide-white\/10 > :not([hidden]) ~ :not([hidden]) {
+  border-color: rgb(22 22 30 / 0.12);
+}

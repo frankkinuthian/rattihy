@@ -1,0 +1,146 @@
+<form
+  id="booking-form"
+  class="mx-auto mt-12 grid max-w-3xl gap-5 text-left"
+>
+  <div class="grid gap-5 sm:grid-cols-2">
+    <label class="grid gap-2 text-xs uppercase tracking-label">
+      Your name
+      <input
+        required
+        name="contactName"
+        class="border border-white/20 bg-transparent px-4 py-3 text-base normal-case tracking-normal"
+      />
+    </label>
+    <label class="grid gap-2 text-xs uppercase tracking-label">
+      Email
+      <input
+        required
+        type="email"
+        name="email"
+        class="border border-white/20 bg-transparent px-4 py-3 text-base normal-case tracking-normal"
+      />
+    </label>
+    <label class="grid gap-2 text-xs uppercase tracking-label">
+      Phone
+      <input
+        name="phone"
+        class="border border-white/20 bg-transparent px-4 py-3 text-base normal-case tracking-normal"
+      />
+    </label>
+    <label class="grid gap-2 text-xs uppercase tracking-label">
+      Event date
+      <input
+        required
+        type="date"
+        name="eventDate"
+        class="border border-white/20 bg-transparent px-4 py-3 text-base normal-case tracking-normal"
+      />
+    </label>
+    <label class="grid gap-2 text-xs uppercase tracking-label">
+      City
+      <input
+        required
+        name="city"
+        class="border border-white/20 bg-transparent px-4 py-3 text-base normal-case tracking-normal"
+      />
+    </label>
+    <label class="grid gap-2 text-xs uppercase tracking-label">
+      Venue
+      <input
+        name="venue"
+        class="border border-white/20 bg-transparent px-4 py-3 text-base normal-case tracking-normal"
+      />
+    </label>
+    <label class="grid gap-2 text-xs uppercase tracking-label">
+      Crowd size
+      <input
+        type="number"
+        min="1"
+        name="crowdSize"
+        class="border border-white/20 bg-transparent px-4 py-3 text-base normal-case tracking-normal"
+      />
+    </label>
+    <label class="grid gap-2 text-xs uppercase tracking-label">
+      Set length (minutes)
+      <input
+        type="number"
+        min="15"
+        step="15"
+        name="setLengthMinutes"
+        class="border border-white/20 bg-transparent px-4 py-3 text-base normal-case tracking-normal"
+      />
+    </label>
+    <label class="grid gap-2 text-xs uppercase tracking-label">
+      Budget (KES)
+      <input
+        type="number"
+        min="0"
+        step="1000"
+        name="budgetKes"
+        class="border border-white/20 bg-transparent px-4 py-3 text-base normal-case tracking-normal"
+      />
+    </label>
+  </div>
+  <label class="grid gap-2 text-xs uppercase tracking-label">
+    Notes
+    <textarea
+      name="notes"
+      rows="4"
+      class="border border-white/20 bg-transparent px-4 py-3 text-base normal-case tracking-normal"
+    ></textarea>
+  </label>
+  <input
+    name="website"
+    tabindex="-1"
+    autocomplete="off"
+    class="hidden"
+    aria-hidden="true"
+  />
+  <div
+    class="cf-turnstile"
+    data-sitekey={import.meta.env.PUBLIC_TURNSTILE_SITE_KEY}
+  ></div>
+  <button
+    type="submit"
+    class="border border-brand-gold px-6 py-3 text-xs uppercase tracking-label text-brand-gold hover:bg-brand-gold hover:text-brand-ink"
+  >
+    Send booking enquiry
+  </button>
+  <p id="booking-msg" class="text-sm text-white/70"></p>
+</form>
+<script
+  is:inline
+  src="https://challenges.cloudflare.com/turnstile/v0/api.js"
+  async
+  defer
+></script>
+<script is:inline>
+  document
+    .getElementById("booking-form")
+    .addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const msg = document.getElementById("booking-msg");
+      const data = Object.fromEntries(new FormData(e.target).entries());
+      for (const k of ["crowdSize", "setLengthMinutes", "budgetKes"]) {
+        if (data[k]) data[k] = Number(data[k]);
+        else delete data[k];
+      }
+      for (const k of Object.keys(data)) if (data[k] === "") delete data[k];
+      data.turnstileToken = data["cf-turnstile-response"];
+      delete data["cf-turnstile-response"];
+      msg.textContent = "Sending...";
+      try {
+        const r = await fetch("https://api.rattihy-the-dj.com/bookings", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(data),
+        });
+        if (!r.ok) throw new Error("failed");
+        msg.textContent =
+          "Asante! Your enquiry is in — we reply within 2 working days.";
+        e.target.reset();
+      } catch {
+        msg.textContent = "Something went wrong. Please try again.";
+      }
+    });
+</script>

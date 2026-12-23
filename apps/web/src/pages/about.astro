@@ -1,0 +1,87 @@
+---
+import Base from "@/layouts/Base.astro";
+import Header from "@/components/Header.astro";
+import Footer from "@/components/Footer.astro";
+
+// MOCK COPY: replace bracketed lines with the real bio facts before launch.
+const proof = [
+  {
+    n: "01",
+    title: "The Sound",
+    text: "No genre, just good music — sets shaped by the room, from warm-up to peak time.",
+  },
+  {
+    n: "02",
+    title: "The Base",
+    text: "Nairobi to the world. [Add: years playing, home rooms, and resident nights.]",
+  },
+  {
+    n: "03",
+    title: "The Proof",
+    text: "[Add: biggest stage, crowd, or name shared a bill with — one line each.]",
+  },
+  {
+    n: "04",
+    title: "The Promise",
+    text: "A tight tech rider, on time, and a set your crowd talks about on the way home.",
+  },
+];
+---
+
+<Base
+  title="About — Rattihy the DJ"
+  description="About Rattihy the DJ: the sound, the base, and the proof."
+>
+  <Header />
+
+  <section class="px-6 pb-20 pt-10 md:px-12">
+    <p class="text-xs uppercase tracking-label text-brand-gold">About</p>
+    <h1 class="mt-4 max-w-4xl font-display text-7xl leading-[0.9] md:text-8xl">
+      The man behind <em class="font-serif text-brand-gold">the decks</em>
+    </h1>
+    <p class="mt-8 max-w-2xl text-lg text-white/70">
+      [two or three sentences of real story — where it started, what the sound
+      is, and where it is going.]
+    </p>
+  </section>
+
+  <section class="px-6 md:px-12">
+    <img
+      src="https://media.rattihy-the-dj.com/photo/seed-IMG_4237.jpg"
+      alt="Rattihy portrait"
+      class="aspect-16/8 w-full object-cover object-top"
+      loading="lazy"
+    />
+  </section>
+
+  <section class="px-6 py-24 md:px-12">
+    <div class="grid gap-px border border-white/10 bg-white/10 sm:grid-cols-2 lg:grid-cols-4">
+      {proof.map((p) => (
+        <div class="bg-brand-ink p-8">
+          <p class="font-display text-5xl text-brand-gold">{p.n}</p>
+          <h2 class="mt-6 font-display text-3xl">{p.title}</h2>
+          <p class="mt-3 text-sm text-white/60">{p.text}</p>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section class="px-6 pb-24 text-center md:px-12">
+    <blockquote class="mx-auto max-w-3xl">
+      <p class="font-display text-5xl leading-tight md:text-6xl">
+        “No genre. Just <em class="font-serif text-brand-gold">good</em> music.”
+      </p>
+      <cite class="mt-6 block text-xs uppercase not-italic tracking-label text-white/50">
+        The Rattihy sound
+      </cite>
+    </blockquote>
+    <a
+      href="/contact#book"
+      class="mt-10 inline-block bg-brand-gold px-6 py-3 text-xs uppercase tracking-label text-brand-ink"
+    >
+      Book Rattihy
+    </a>
+  </section>
+
+  <Footer />
+</Base>

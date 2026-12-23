@@ -1,0 +1,70 @@
+---
+import Base from "@/layouts/Base.astro";
+import Header from "@/components/Header.astro";
+import Footer from "@/components/Footer.astro";
+import BookingForm from "@/components/BookingForm.astro";
+
+// MOCK DETAILS: replace with the real public contacts before launch.
+const boxes = [
+  {
+    label: "Bookings",
+    value: "[bookings@rattihy-the-dj.com]",
+    note: "Best for promoters and venues",
+  },
+  {
+    label: "Phone / WhatsApp",
+    value: "[+254 746144695]",
+    note: "Fastest on show weeks",
+  },
+  { label: "Base", value: "Nairobi, Kenya", note: "Available worldwide" },
+  {
+    label: "Reply time",
+    value: "2 working days",
+    note: "Every enquiry gets an answer",
+  },
+];
+---
+
+<Base
+  title="Contact — Rattihy the DJ"
+  description="Book Rattihy the DJ: contact details and the booking enquiry form."
+>
+  <Header />
+
+  <section class="px-6 pb-16 pt-10 md:px-12">
+    <p class="text-xs uppercase tracking-label text-brand-gold">Contact</p>
+    <h1 class="mt-4 max-w-4xl font-display text-7xl leading-[0.9] md:text-8xl">
+      Let's talk about <em class="font-serif text-brand-gold">your night</em>
+    </h1>
+    <p class="mt-8 max-w-2xl text-lg text-white/70">
+      Tell us the date, the city, and the crowd. We come back with a quote, the
+      tech rider, and next steps — no obligation.
+    </p>
+  </section>
+
+  <section class="px-6 md:px-12">
+    <div class="grid gap-px border border-white/10 bg-white/10 sm:grid-cols-2 lg:grid-cols-4">
+      {boxes.map((b) => (
+        <div class="bg-brand-ink p-8">
+          <p class="text-xs uppercase tracking-label text-brand-electric">
+            {b.label}
+          </p>
+          <p class="mt-4 font-display text-3xl">{b.value}</p>
+          <p class="mt-2 text-sm text-white/60">{b.note}</p>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section id="book" class="px-6 py-24 md:px-12">
+    <div class="text-center">
+      <p class="text-xs uppercase tracking-label text-white/60">
+        Booking enquiry
+      </p>
+      <h2 class="mt-4 font-display text-6xl">Send the details</h2>
+    </div>
+    <BookingForm />
+  </section>
+
+  <Footer />
+</Base>

@@ -1,0 +1,46 @@
+---
+const links = [
+  { label: "Tour", href: "/#tour" },
+  { label: "Backstage", href: "/#backstage" },
+  { label: "About", href: "/about" },
+  { label: "Contact", href: "/contact" },
+];
+---
+
+<header class="flex items-center justify-between px-6 py-5 md:px-12">
+  <a href="/" class="font-display text-2xl tracking-wide">RATTIHY</a>
+  <nav class="hidden gap-8 text-xs uppercase tracking-label md:flex">
+    {links.map((n) => (
+      <a href={n.href} class="hover:text-brand-gold">{n.label}</a>
+    ))}
+  </nav>
+  <div class="flex items-center gap-3">
+    <button
+      id="theme-toggle"
+      type="button"
+      aria-label="Toggle light and dark theme"
+      class="border border-white/30 px-3 py-2 text-xs uppercase tracking-label hover:border-brand-gold hover:text-brand-gold"
+    >
+      Light
+    </button>
+    <a
+      href="/contact#book"
+      class="border border-brand-gold px-4 py-2 text-xs uppercase tracking-label text-brand-gold hover:bg-brand-gold hover:text-brand-ink"
+    >
+      Book Rattihy
+    </a>
+  </div>
+  <script is:inline>
+    const btn = document.getElementById("theme-toggle");
+    const root = document.documentElement;
+    const sync = () => {
+      if (btn) btn.textContent = root.dataset.theme === "light" ? "Dark" : "Light";
+    };
+    sync();
+    btn?.addEventListener("click", () => {
+      root.dataset.theme = root.dataset.theme === "light" ? "dark" : "light";
+      try { localStorage.setItem("rattihy-theme", root.dataset.theme); } catch {}
+      sync();
+    });
+  </script>
+</header>

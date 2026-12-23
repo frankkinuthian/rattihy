@@ -1,5 +1,8 @@
 ---
 import Base from "@/layouts/Base.astro";
+import Header from "@/components/Header.astro";
+import Footer from "@/components/Footer.astro";
+import BookingForm from "@/components/BookingForm.astro";
 import type { Gig, Release } from "@rattihy/types";
 
 // Published gigs come from the API (apps/api) at build time.
@@ -20,30 +23,12 @@ const releases: Release[] = [
   { id: "3", kind: "podcast", title: "Live Set", listenUrl: "#" },
 ];
 
-const nav = ["Music", "Tour", "About", "Book"];
 const fmt = (iso: string) =>
   new Date(iso).toLocaleDateString("en-GB", { day: "2-digit", month: "short" });
 ---
 
 <Base>
-  <header class="flex items-center justify-between px-6 py-5 md:px-12">
-    <a href="/" class="font-display text-2xl tracking-wide">
-      RATTIHY
-    </a>
-    <nav class="hidden gap-8 text-xs uppercase tracking-label md:flex">
-      {nav.map((n) => (
-        <a href={`#${n.toLowerCase()}`} class="hover:text-brand-gold">
-          {n}
-        </a>
-      ))}
-    </nav>
-    <a
-      href="#book"
-      class="border border-brand-gold px-4 py-2 text-xs uppercase tracking-label text-brand-gold hover:bg-brand-gold hover:text-brand-ink"
-    >
-      Book Rattihy
-    </a>
-  </header>
+  <Header />
 
   <section class="flex min-h-[80vh] items-end px-6 pb-16 md:px-12">
     <div>
@@ -292,152 +277,7 @@ const fmt = (iso: string) =>
       </p>
       <h2 class="mt-6 font-display text-7xl">Global Booking</h2>
     </div>
-    <form
-      id="booking-form"
-      class="mx-auto mt-12 grid max-w-3xl gap-5 text-left"
-    >
-      <div class="grid gap-5 sm:grid-cols-2">
-        <label class="grid gap-2 text-xs uppercase tracking-label">
-          Your name
-          <input
-            required
-            name="contactName"
-            class="border border-white/20 bg-transparent px-4 py-3 text-base normal-case tracking-normal"
-          />
-        </label>
-        <label class="grid gap-2 text-xs uppercase tracking-label">
-          Email
-          <input
-            required
-            type="email"
-            name="email"
-            class="border border-white/20 bg-transparent px-4 py-3 text-base normal-case tracking-normal"
-          />
-        </label>
-        <label class="grid gap-2 text-xs uppercase tracking-label">
-          Phone
-          <input
-            name="phone"
-            class="border border-white/20 bg-transparent px-4 py-3 text-base normal-case tracking-normal"
-          />
-        </label>
-        <label class="grid gap-2 text-xs uppercase tracking-label">
-          Event date
-          <input
-            required
-            type="date"
-            name="eventDate"
-            class="border border-white/20 bg-transparent px-4 py-3 text-base normal-case tracking-normal"
-          />
-        </label>
-        <label class="grid gap-2 text-xs uppercase tracking-label">
-          City
-          <input
-            required
-            name="city"
-            class="border border-white/20 bg-transparent px-4 py-3 text-base normal-case tracking-normal"
-          />
-        </label>
-        <label class="grid gap-2 text-xs uppercase tracking-label">
-          Venue
-          <input
-            name="venue"
-            class="border border-white/20 bg-transparent px-4 py-3 text-base normal-case tracking-normal"
-          />
-        </label>
-        <label class="grid gap-2 text-xs uppercase tracking-label">
-          Crowd size
-          <input
-            type="number"
-            min="1"
-            name="crowdSize"
-            class="border border-white/20 bg-transparent px-4 py-3 text-base normal-case tracking-normal"
-          />
-        </label>
-        <label class="grid gap-2 text-xs uppercase tracking-label">
-          Set length (minutes)
-          <input
-            type="number"
-            min="15"
-            step="15"
-            name="setLengthMinutes"
-            class="border border-white/20 bg-transparent px-4 py-3 text-base normal-case tracking-normal"
-          />
-        </label>
-        <label class="grid gap-2 text-xs uppercase tracking-label">
-          Budget (KES)
-          <input
-            type="number"
-            min="0"
-            step="1000"
-            name="budgetKes"
-            class="border border-white/20 bg-transparent px-4 py-3 text-base normal-case tracking-normal"
-          />
-        </label>
-      </div>
-      <label class="grid gap-2 text-xs uppercase tracking-label">
-        Notes
-        <textarea
-          name="notes"
-          rows="4"
-          class="border border-white/20 bg-transparent px-4 py-3 text-base normal-case tracking-normal"
-        ></textarea>
-      </label>
-      <input
-        name="website"
-        tabindex="-1"
-        autocomplete="off"
-        class="hidden"
-        aria-hidden="true"
-      />
-      <div
-        class="cf-turnstile"
-        data-sitekey={import.meta.env.PUBLIC_TURNSTILE_SITE_KEY}
-      ></div>
-      <button
-        type="submit"
-        class="border border-brand-gold px-6 py-3 text-xs uppercase tracking-label text-brand-gold hover:bg-brand-gold hover:text-brand-ink"
-      >
-        Send booking enquiry
-      </button>
-      <p id="booking-msg" class="text-sm text-white/70"></p>
-    </form>
-    <script
-      is:inline
-      src="https://challenges.cloudflare.com/turnstile/v0/api.js"
-      async
-      defer
-    ></script>
-    <script is:inline>
-      document
-        .getElementById("booking-form")
-        .addEventListener("submit", async (e) => {
-          e.preventDefault();
-          const msg = document.getElementById("booking-msg");
-          const data = Object.fromEntries(new FormData(e.target).entries());
-          for (const k of ["crowdSize", "setLengthMinutes", "budgetKes"]) {
-            if (data[k]) data[k] = Number(data[k]);
-            else delete data[k];
-          }
-          for (const k of Object.keys(data)) if (data[k] === "") delete data[k];
-          data.turnstileToken = data["cf-turnstile-response"];
-          delete data["cf-turnstile-response"];
-          msg.textContent = "Sending...";
-          try {
-            const r = await fetch("https://api.rattihy-the-dj.com/bookings", {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify(data),
-            });
-            if (!r.ok) throw new Error("failed");
-            msg.textContent =
-              "Asante! Your enquiry is in — we reply within 2 working days.";
-            e.target.reset();
-          } catch {
-            msg.textContent = "Something went wrong. Please try again.";
-          }
-        });
-    </script>
+    <BookingForm />
   </section>
 
   <section class="px-6 py-24 text-center md:px-12">
@@ -451,64 +291,7 @@ const fmt = (iso: string) =>
     </blockquote>
   </section>
 
-  <footer class="border-t border-white/10 px-6 pb-10 pt-20 md:px-12">
-    <div class="flex flex-wrap items-end justify-between gap-8">
-      <h2 class="max-w-xl font-display text-6xl leading-[0.9] md:text-7xl">
-        Let's bring this energy to your{" "}
-        <span class="text-brand-gold">crowd</span>
-      </h2>
-      <a
-        href="#book"
-        class="bg-brand-gold px-6 py-3 text-xs uppercase tracking-label text-brand-ink"
-      >
-        Start a booking
-      </a>
-    </div>
-    <div class="mt-16 grid gap-10 border-t border-white/10 pt-10 text-sm sm:grid-cols-3">
-      <div>
-        <p class="font-display text-2xl tracking-wide">RATTIHY</p>
-        <p class="mt-2 text-white/50">DJ & producer. Nairobi — worldwide.</p>
-      </div>
-      <div>
-        <p class="text-xs uppercase tracking-label text-white/40">Explore</p>
-        <ul class="mt-3 space-y-2 text-white/70">
-          <li>
-            <a href="#tour" class="hover:text-brand-gold">
-              Tour
-            </a>
-          </li>
-          <li>
-            <a href="#backstage" class="hover:text-brand-gold">
-              Backstage
-            </a>
-          </li>
-          <li>
-            <a href="#offers" class="hover:text-brand-gold">
-              Offers
-            </a>
-          </li>
-          <li>
-            <a href="#book" class="hover:text-brand-gold">
-              Book
-            </a>
-          </li>
-        </ul>
-      </div>
-      <div>
-        <p class="text-xs uppercase tracking-label text-white/40">Booking</p>
-        <p class="mt-3 text-white/70">
-          Use the{" "}
-          <a href="#book" class="text-brand-gold">
-            booking form
-          </a>{" "}
-          — we reply within 2 working days.
-        </p>
-      </div>
-    </div>
-    <p class="mt-12 text-xs text-white/40">
-      © {new Date().getFullYear()} Rattihy the DJ
-    </p>
-  </footer>
+  <Footer />
 
   <script>
     import { animate, inView, stagger } from "motion";
