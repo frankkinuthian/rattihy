@@ -36,5 +36,8 @@ _.sln
 
 # Local media masters (live in R2 later)
 media-originals/
-
 .dev.vars
+
+# Local agent skills (mirrors .kiro/skills layout)
+.iii/
+
